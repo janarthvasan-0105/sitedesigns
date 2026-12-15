@@ -1,0 +1,727 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Design tokens
+   One design system for every template. Change brand colours, type and
+   radii here, not in individual components.
+
+   Look and feel: content sits on a white rounded panel over a warm grey
+   canvas; serif display headlines, grotesk body text and uppercase mono
+   labels; a vivid yellow-lime accent with multi-colour mesh highlights.
+   ========================================================================== */
+
+@theme {
+  /* Surfaces */
+  --color-canvas: #ccc9c6; /* page background behind the content panel and footer */
+  --color-paper: #f8f7f4; /* subtle inset surface and hover state on white */
+  --color-sand: #f4f2ee; /* soft section background */
+  --color-sand-2: #ebeae4; /* product-preview panels, chips and deeper insets */
+  --color-line: #e6e3df; /* borders and dividers on light surfaces */
+  --color-line-strong: #94918e; /* input borders (3:1 on white) */
+
+  /* Ink (text and dark surfaces) */
+  --color-ink: #121212;
+  --color-ink-2: #47423d; /* body copy */
+  --color-muted: #736f6c; /* secondary text, 4.9:1 on white */
+  --color-ink-soft: #242321; /* raised surface on dark sections */
+
+  /*
+   * Brand accent: yellow-lime. 300-500 are the accent fill (always with ink
+   * text, 15:1); 400 is its hover. 600-700 are a deep violet for accent text
+   * on light surfaces, where yellow would be unreadable.
+   */
+  --color-brand-50: #fcfde6;
+  --color-brand-100: #f6f9bf;
+  --color-brand-200: #f0f584;
+  --color-brand-300: #ebf212;
+  --color-brand-400: #dce30c;
+  --color-brand-500: #ebf212;
+  --color-brand-600: #4d4275;
+  --color-brand-700: #3f3653;
+
+  /* Form errors and destructive states */
+  --color-danger: #b42318;
+
+  /* Category tints: card and icon backgrounds (pastels drawn from the mesh gradient) */
+  --color-tint-orange: #ffe7d6;
+  --color-tint-violet: #ebe4ff;
+  --color-tint-mint: #d7f6e4;
+  --color-tint-sky: #d4f2fb;
+  --color-tint-rose: #fde1f0;
+  --color-tint-sand: #f3f6c4;
+
+  /* Tint foregrounds: icon strokes on tint backgrounds */
+  --color-tint-orange-fg: #b4441b;
+  --color-tint-violet-fg: #5b3fd0;
+  --color-tint-mint-fg: #1b6e45;
+  --color-tint-sky-fg: #11657f;
+  --color-tint-rose-fg: #a3266b;
+  --color-tint-sand-fg: #5b5e00;
+
+  /* Radii */
+  --radius-card: 0.75rem;
+  --radius-panel: 1rem;
+
+  /* Shadows: kept light; surfaces are separated by colour and borders first */
+  --shadow-card: 0 1px 2px rgb(18 18 18 / 0.04);
+  --shadow-pop: 0 24px 60px -24px rgb(18 18 18 / 0.28), 0 2px 8px rgb(18 18 18 / 0.06);
+  --shadow-frame: 0 30px 60px -36px rgb(18 18 18 / 0.35), 0 0 0 1px rgb(18 18 18 / 0.05);
+
+  /* Type: most UI text is regular or medium weight */
+  --font-weight-semibold: 500;
+
+  /* Extra breakpoints: the type scale steps up again at 1440px and 1920px. */
+  --breakpoint-3xl: 90rem;
+  --breakpoint-4xl: 120rem;
+
+  /* Motion */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme inline {
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-newsreader), ui-serif, Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-space-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* ==========================================================================
+   Type scale
+   Each type-* utility sets size, line height and tracking for one role and
+   steps up at 768, 1024, 1440 and 1920px. Use these for page copy rather
+   than ad hoc text-* sizes, and never put a text-[size] class on the same
+   element. Line height, tracking and weight fall back to the role's value,
+   so leading-*, tracking-* and font-* classes can still adjust them.
+   Fixed text-* sizes remain for miniature product mock-ups only.
+   ========================================================================== */
+
+/* Display (serif, weight 400). Sizes at base / 768 / 1024 / 1440 / 1920. */
+
+/* 44 / 56 / 64 / 72 / 80: page H1s. */
+@utility type-display-1 {
+  font-family: var(--font-display);
+  font-weight: var(--tw-font-weight, 400);
+  letter-spacing: var(--tw-tracking, -0.02em);
+  font-size: 2.75rem;
+  line-height: var(--tw-leading, 1);
+  @media (width >= 48rem) {
+    font-size: 3.5rem;
+  }
+  @media (width >= 64rem) {
+    font-size: 4rem;
+  }
+  @media (width >= 90rem) {
+    font-size: 4.5rem;
+  }
+  @media (width >= 120rem) {
+    font-size: 5rem;
+  }
+}
+
+/* 40 / 48 / 56 / 64 / 72: statement headlines and the closing call to action. */
+@utility type-display-2 {
+  font-family: var(--font-display);
+  font-weight: var(--tw-font-weight, 400);
+  letter-spacing: var(--tw-tracking, -0.02em);
+  font-size: 2.5rem;
+  line-height: var(--tw-leading, 1.05);
+  @media (width >= 48rem) {
+    font-size: 3rem;
+  }
+  @media (width >= 64rem) {
+    font-size: 3.5rem;
+  }
+  @media (width >= 90rem) {
+    font-size: 4rem;
+  }
+  @media (width >= 120rem) {
+    font-size: 4.5rem;
+  }
+}
+
+/* 36 / 40 / 48 / 56 / 64: homepage section titles and FAQ headings. */
+@utility type-display-3 {
+  font-family: var(--font-display);
+  font-weight: var(--tw-font-weight, 400);
+  letter-spacing: var(--tw-tracking, -0.02em);
+  font-size: 2.25rem;
+  line-height: var(--tw-leading, 1.05);
+  @media (width >= 48rem) {
+    font-size: 2.5rem;
+  }
+  @media (width >= 64rem) {
+    font-size: 3rem;
+  }
+  @media (width >= 90rem) {
+    font-size: 3.5rem;
+  }
+  @media (width >= 120rem) {
+    font-size: 4rem;
+  }
+}
+
+/* 32 / 36 / 40 / 48 / 56: section titles on inner pages. */
+@utility type-display-4 {
+  font-family: var(--font-display);
+  font-weight: var(--tw-font-weight, 400);
+  letter-spacing: var(--tw-tracking, -0.02em);
+  font-size: 2rem;
+  line-height: var(--tw-leading, 1.1);
+  @media (width >= 48rem) {
+    font-size: 2.25rem;
+  }
+  @media (width >= 64rem) {
+    font-size: 2.5rem;
+  }
+  @media (width >= 90rem) {
+    font-size: 3rem;
+  }
+  @media (width >= 120rem) {
+    font-size: 3.5rem;
+  }
+}
+
+/* 28 / 28 / 32 / 40 / 48: feature-row titles and plan prices. */
+@utility type-display-5 {
+  font-family: var(--font-display);
+  font-weight: var(--tw-font-weight, 400);
+  letter-spacing: var(--tw-tracking, -0.02em);
+  font-size: 1.75rem;
+  line-height: var(--tw-leading, 1.1);
+  @media (width >= 64rem) {
+    font-size: 2rem;
+  }
+  @media (width >= 90rem) {
+    font-size: 2.5rem;
+  }
+  @media (width >= 120rem) {
+    font-size: 3rem;
+  }
+}
+
+/* 24 / 24 / 28 / 32 / 36: small serif titles (add-ons, audience labels, menu groups). */
+@utility type-display-6 {
+  font-family: var(--font-display);
+  font-weight: var(--tw-font-weight, 400);
+  letter-spacing: var(--tw-tracking, -0.02em);
+  font-size: 1.5rem;
+  line-height: var(--tw-leading, 1.15);
+  @media (width >= 64rem) {
+    font-size: 1.75rem;
+  }
+  @media (width >= 90rem) {
+    font-size: 2rem;
+  }
+  @media (width >= 120rem) {
+    font-size: 2.25rem;
+  }
+}
+
+/* 48 / 64 / 64 / 64 / 72: big numbers. */
+@utility type-stat {
+  font-family: var(--font-display);
+  font-weight: var(--tw-font-weight, 400);
+  letter-spacing: var(--tw-tracking, -0.02em);
+  font-size: 3rem;
+  line-height: var(--tw-leading, 1);
+  @media (width >= 48rem) {
+    font-size: 4rem;
+  }
+  @media (width >= 120rem) {
+    font-size: 4.5rem;
+  }
+}
+
+/* Text (sans). */
+
+/* 20 / 20 / 24 / 24 / 28: card titles and short leads. */
+@utility type-title {
+  font-size: 1.25rem;
+  line-height: var(--tw-leading, 1.2);
+  letter-spacing: var(--tw-tracking, -0.01em);
+  @media (width >= 64rem) {
+    font-size: 1.5rem;
+  }
+  @media (width >= 120rem) {
+    font-size: 1.75rem;
+  }
+}
+
+/* 18 / 18 / 20 / 20 / 22: quotes. */
+@utility type-quote {
+  font-size: 1.125rem;
+  line-height: var(--tw-leading, 1.2);
+  letter-spacing: var(--tw-tracking, -0.01em);
+  @media (width >= 64rem) {
+    font-size: 1.25rem;
+  }
+  @media (width >= 120rem) {
+    font-size: 1.375rem;
+  }
+}
+
+/* 16 / 18 / 20 / 20 / 22: hero leads and intro paragraphs. */
+@utility type-intro {
+  font-size: 1rem;
+  line-height: var(--tw-leading, 1.3);
+  letter-spacing: var(--tw-tracking, -0.01em);
+  @media (width >= 48rem) {
+    font-size: 1.125rem;
+  }
+  @media (width >= 64rem) {
+    font-size: 1.25rem;
+  }
+  @media (width >= 120rem) {
+    font-size: 1.375rem;
+  }
+}
+
+/* 16, 18 from 1920: paragraphs, navigation, list items, FAQ questions. */
+@utility type-body {
+  font-size: 1rem;
+  line-height: var(--tw-leading, 1.3);
+  @media (width >= 120rem) {
+    font-size: 1.125rem;
+  }
+}
+
+/* 14, 16 from 1920: buttons, footer links, captions, plan feature lists. */
+@utility type-small {
+  font-size: 0.875rem;
+  line-height: var(--tw-leading, 1.3);
+  @media (width >= 120rem) {
+    font-size: 1rem;
+  }
+}
+
+/* 12, 14 from 1920: fine print. */
+@utility type-xs {
+  font-size: 0.75rem;
+  line-height: var(--tw-leading, 1.3);
+  @media (width >= 120rem) {
+    font-size: 0.875rem;
+  }
+}
+
+/* Layout helpers */
+/*
+ * Fluid page container: content runs almost edge to edge, with a gutter that
+ * grows with the viewport (3.75vw: 54px at 1440px, 72px at 1920px), so wide
+ * screens are filled rather than framed by empty margins.
+ */
+@utility container-page {
+  width: 100%;
+  max-width: 2000px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 48rem) {
+    padding-inline: 2.5rem;
+  }
+  @media (width >= 64rem) {
+    padding-inline: max(2.5rem, 3.75vw);
+  }
+}
+
+@utility text-balance {
+  text-wrap: balance;
+}
+
+@utility text-pretty {
+  text-wrap: pretty;
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 6rem;
+    background: var(--color-canvas);
+  }
+
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Serif display type for page and section headlines; card titles stay sans. */
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-optical-sizing: auto;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  h3,
+  h4 {
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: var(--color-brand-300);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  .on-dark :focus-visible {
+    outline-color: var(--color-brand-300);
+  }
+
+  summary {
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+@layer components {
+  /*
+   * Content panel: the white, rounded sheet that holds every page's sections,
+   * inset from the canvas. The closing call to action (.final-cta) sits below
+   * it as its own panel.
+   */
+  .page-panel {
+    margin-inline: 0.5rem;
+    @media (width >= 40rem) {
+      margin-inline: 0.75rem;
+    }
+    @media (width >= 64rem) {
+      margin-inline: 1.5rem;
+    }
+  }
+  .page-panel > :where(:not(.final-cta)) {
+    background-color: #ffffff;
+  }
+  /* Overlap neighbouring sections by 1px so fractional heights never show a canvas hairline between them. */
+  .page-panel > :where(:not(.final-cta)) + :where(:not(.final-cta)) {
+    margin-top: -1px;
+  }
+  .page-panel > :first-child {
+    border-top-left-radius: 0.625rem;
+    border-top-right-radius: 0.625rem;
+  }
+  .page-panel > :nth-last-child(1 of :not(.final-cta, script, style, template)) {
+    border-bottom-left-radius: 0.875rem;
+    border-bottom-right-radius: 0.875rem;
+  }
+  .final-cta {
+    margin-top: 0.5rem;
+    @media (width >= 40rem) {
+      margin-top: 0.75rem;
+    }
+    @media (width >= 64rem) {
+      margin-top: 1rem;
+    }
+  }
+
+  /* Uppercase mono label for eyebrows: 12, 14 from 768, 16 from 1920. */
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0.012em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    @media (width >= 48rem) {
+      font-size: 0.875rem;
+    }
+    @media (width >= 120rem) {
+      font-size: 1rem;
+    }
+  }
+  /* Smaller mono label (logo-strip captions, card tags, table headings): 10, 12 from 768, 14 from 1920. */
+  .kicker-sm {
+    font-size: 0.625rem;
+    @media (width >= 48rem) {
+      font-size: 0.75rem;
+    }
+    @media (width >= 120rem) {
+      font-size: 0.875rem;
+    }
+  }
+
+  /* Long-form text (legal, trust and company prose) */
+  .prose-page p {
+    color: var(--color-ink-2);
+    line-height: 1.75;
+    margin-top: 1rem;
+  }
+  .prose-page h2 {
+    font-size: 1.75rem;
+    line-height: 1.2;
+    margin-top: 2.5rem;
+  }
+  .prose-page h3 {
+    font-size: 1.125rem;
+    font-weight: 500;
+    margin-top: 1.75rem;
+  }
+  .prose-page ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+    margin-top: 1rem;
+    color: var(--color-ink-2);
+  }
+  .prose-page li {
+    margin-top: 0.5rem;
+    line-height: 1.7;
+  }
+
+  /* Vivid mesh gradient: yellow-lime base with cyan, pink and mint blooms. */
+  .bg-mesh {
+    background-color: #f2f80f;
+    background-image:
+      radial-gradient(30% 48% at 98% 0%, rgb(140 232 255 / 0.95), transparent 72%),
+      radial-gradient(34% 58% at 74% 82%, rgb(120 228 255 / 0.95), transparent 72%),
+      radial-gradient(26% 46% at 90% 58%, rgb(255 170 226 / 0.95), transparent 72%),
+      radial-gradient(30% 44% at 46% 108%, rgb(255 170 226 / 0.95), transparent 72%),
+      radial-gradient(22% 40% at 0% 100%, rgb(255 180 220 / 0.9), transparent 72%),
+      radial-gradient(26% 42% at 62% 34%, rgb(200 255 140 / 0.75), transparent 72%),
+      radial-gradient(18% 30% at 84% 24%, rgb(214 196 255 / 0.85), transparent 72%);
+  }
+
+  /* Thin multi-colour bar used as an accent edge on previews and cards. */
+  .bg-spectrum {
+    background-image: linear-gradient(90deg, #9cecff, #c9b8ff 28%, #ffb8e3 52%, #ffe36e 76%, #ebf212);
+  }
+}
+
+/* Mega-menu panel entrance */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-menu-in {
+  animation: menu-in 180ms var(--ease-out-soft);
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-up {
+  animation: fade-up 260ms var(--ease-out-soft);
+}
+
+/*
+ * Homepage hero film (components/home/HeroFilm.tsx): a looping sequence of
+ * animated scenes. Elements set their start time with --d (ms).
+ */
+@keyframes film-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes film-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes film-rise {
+  from {
+    opacity: 0;
+    transform: translateY(32px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes film-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes film-dim {
+  to {
+    opacity: 0.45;
+  }
+}
+@keyframes film-ping {
+  from {
+    opacity: 0.7;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+@keyframes film-caret {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes film-press {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(0.82);
+  }
+}
+@keyframes film-widen {
+  from {
+    max-width: 24rem;
+  }
+  to {
+    max-width: 62rem;
+  }
+}
+@keyframes film-zoom {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes film-pan-left {
+  from {
+    transform: translateX(4%);
+  }
+  to {
+    transform: translateX(-6%);
+  }
+}
+@keyframes film-pan-right {
+  from {
+    transform: translateX(-6%);
+  }
+  to {
+    transform: translateX(4%);
+  }
+}
+@keyframes film-stack-in {
+  from {
+    opacity: 0;
+    transform: translateY(140%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes film-recede-1 {
+  to {
+    transform: translateY(-18%) scale(0.95);
+  }
+}
+@keyframes film-recede-2 {
+  to {
+    transform: translateY(-36%) scale(0.9);
+    opacity: 0.85;
+  }
+}
+@keyframes film-recede-3 {
+  to {
+    transform: translateY(-50%) scale(0.85);
+    opacity: 0;
+  }
+}
+@keyframes film-drift-1 {
+  0% {
+    transform: translate(-8%, -6%) scale(1);
+  }
+  100% {
+    transform: translate(10%, 8%) scale(1.25);
+  }
+}
+@keyframes film-drift-2 {
+  0% {
+    transform: translate(6%, 10%) scale(1.1);
+  }
+  100% {
+    transform: translate(-12%, -8%) scale(0.9);
+  }
+}
+@keyframes film-drift-3 {
+  0% {
+    transform: translate(0, -10%) rotate(0deg) scale(1);
+  }
+  100% {
+    transform: translate(-8%, 12%) rotate(25deg) scale(1.2);
+  }
+}
+.film-in {
+  animation: film-in 700ms var(--ease-out-soft) both;
+}
+.film-out {
+  animation: film-out 600ms ease both;
+}
+.film-rise {
+  animation: film-rise 850ms var(--ease-out-soft) var(--d, 0ms) both;
+}
+.film-pop {
+  animation: film-pop 550ms var(--ease-out-soft) var(--d, 0ms) both;
+}
+.film-fade {
+  animation: film-in 600ms ease var(--d, 0ms) both;
+}
+.film-ping {
+  animation: film-ping 1.8s ease-out var(--d, 0ms) infinite;
+}
+.film-caret {
+  animation: film-caret 1s steps(1) infinite;
+}
+.film-blob {
+  filter: blur(56px);
+  will-change: transform;
+}
+/* Paused (by the visitor, or while off screen): freeze every running animation. */
+.film[data-paused] * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film * {
+    animation-delay: 0s !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
